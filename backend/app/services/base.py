@@ -53,6 +53,12 @@ class BaseModuleService:
         rows = store.rows(self.MODULE)
         entry = {"id": max((int(row.get("id", 0)) for row in rows), default=0) + 1}
         entry.update({field: values.get(field) for field in self.LIST_FIELDS})
+        # 领域服务可在 LIST_FIELDS 之外声明补充字段（如批次、关联工单），登记时一并写入；
+        # 状态/待处理/异常等内部字段不接受客户端传值，流转仍只由 run_action 决定。
+        reserved = {"id", "status", "pending", "abnormal"}
+        for key, value in values.items():
+            if key not in entry and key not in reserved:
+                entry[key] = value
         entry["status"] = self.STATUS_ORDER[0]
         entry["pending"] = True
         entry["abnormal"] = False

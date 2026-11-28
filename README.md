@@ -56,7 +56,7 @@ npm run dev
 | 巡检记录 | `check_result` | 巡检记录 | 关联任务、巡检项目、检查结果 |
 | 故障上报 | `fault_report` | 故障单 | 故障设备、故障现象、发现时间 |
 | 维修派单 | `repair_order` | 维修单 | 关联故障、维修班组、维修人员 |
-| 配件管理 | `spare_part` | 配件 | 配件编号、配件名称、适用设备 |
+| 配件管理 | `spare_part` | 配件 | 配件编号、配件名称、适用设备、规格型号、批次号 |
 | 巡检路线 | `patrol_route` | 路线 | 路线名称、覆盖区域、巡检点位 |
 | 仪表抄录 | `meter_reading` | 抄表单 | 仪表编号、安装位置、上次读数 |
 | 设备校准 | `calibration` | 校准单 | 设备编号、校准项目、标准值 |
@@ -77,3 +77,22 @@ npm run dev
 - 每个模块在 `backend/app/services/<模块>.py` 中维护领域逻辑。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 配件适配批次
+
+配件管理页新增「适配批次筛选」入口：输入维修单 id，按设备编号与配件原规格
+检索可用替代批次。已停用、设备不符或规格不符的批次不会进入候选。
+
+- `GET /api/spare_part/batches?repair_order_id=9` 筛选适配批次。
+- `POST /api/spare_part/batches/select` 选定批次并生成「选件凭据」。
+- `POST /api/repair_order/{id}/spare-claims` 凭选件凭据提交 `hold`（留用确认）
+  或 `claim`（正式领用）。
+- `GET /api/part-claim/{claim_id}` 查看申领详情：配件分给了哪张维修单、
+  哪项仍在等待释放。
+- `POST /api/part-claim/{claim_id}/release` 释放留用/待释放记录。
+- `PATCH /api/repair_order/{id}/spare-application` 凭本单选件凭据修改配件申请，
+  使用其他工单的凭据会被拒绝。
+
+同一批次只剩一件配件时，两个班组可各自持有选件凭据；正式领用优先于留用确认，
+并发提交由同一把锁串行判定，只有一方真正出库，另一方进入「待释放」且不会被
+重复出库。没抢到的一班可释放后在原单重新筛选并换领其他合规格批次。

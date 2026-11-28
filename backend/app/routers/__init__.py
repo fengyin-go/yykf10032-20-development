@@ -1,6 +1,6 @@
-"""业务路由汇总：所有模块共用一套资源路由，由领域服务完成分派。"""
+"""业务路由汇总：固定路径的专用路由先注册，通用资源路由兜底分派到领域服务。"""
 from __future__ import annotations
 
-from app.routers import resource
+from app.routers import resource, spare_allocation
 
-ROUTERS = [resource]
+ROUTERS = [spare_allocation, resource]

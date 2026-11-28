@@ -37,6 +37,10 @@
       <button class="btn ghost" data-testid="reset" type="button" @click="resetFilters">重置条件</button>
     </form>
 
+    <SpareBatchFilter v-if="meta.key === 'spare_part'" ref="spareFilter" />
+    <RepairOrderSparePanel v-if="meta.key === 'repair_order'" ref="orderSparePanel" />
+    <SpareClaimPanel v-if="meta.key === 'repair_order'" />
+
     <table class="data-table">
       <thead>
         <tr>
@@ -121,6 +125,9 @@ import {
 } from '@/api/backend-service'
 import { MODULES } from '@/data/modules'
 import type { EntryRow } from '@/data/types'
+import RepairOrderSparePanel from '@/views/RepairOrderSparePanel.vue'
+import SpareBatchFilter from '@/views/SpareBatchFilter.vue'
+import SpareClaimPanel from '@/views/SpareClaimPanel.vue'
 
 // 跨模块数据流定义
 const DATA_FLOW_DEFS: Record<string, { key: string, name: string, desc: string, source: string, target: string }> = {

@@ -5,6 +5,7 @@ from typing import Any
 
 from app.services.base import BaseModuleService
 from app.services.data_flow import run_all_flows_for_module
+from app.services.spare_allocation import order_view
 
 
 class RepairOrderService(BaseModuleService):
@@ -16,6 +17,10 @@ class RepairOrderService(BaseModuleService):
     STATUS_ORDER = ["草稿", "待接单", "维修中", "已完工"]
     ACTION_RULES = {"接单维修": "维修中", "申请配件": "待接单", "完工汇报": "已完工"}
     NEGATIVE_ACTIONS = ["申请配件"]
+
+    def list_entries(self, **kwargs: Any):
+        items, total = super().list_entries(**kwargs)
+        return [order_view(item) for item in items], total
 
     def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         entry, message = super().run_action(entry_id, action)
